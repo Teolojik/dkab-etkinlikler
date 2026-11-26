@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DKAB İnteraktif Etkinlikler</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #172554 0%, #0b1120 60%);
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 16px;
+    }
+    .wrap {
+      max-width: 860px;
+      width: 100%;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.18);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    h1 {
+      font-size: clamp(1.8rem, 4vw, 2.5rem);
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    p.sub { color: #94a3b8; font-size: 1rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: rgba(19, 28, 49, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 18px;
+      padding: 20px;
+      text-decoration: none;
+      color: inherit;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: #38bdf8;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+    .grade {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #38bdf8;
+    }
+    .card h2 { font-size: 1.15rem; color: #fff; }
+    .card p { font-size: 0.88rem; color: #94a3b8; line-height: 1.5; }
+    .go {
+      margin-top: auto;
+      padding-top: 8px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #fde68a;
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <span class="badge">Din Kültürü ve Ahlak Bilgisi</span>
+      <h1>İnteraktif Etkinlik Portalı</h1>
+      <p class="sub">Sınıfına ait 3D simülasyon, dijital oyun ve proje yönergesini seçerek başla.</p>
+    </header>
+
+    <section class="grid">
+      <a class="card" href="./5-sinif/">
+        <span class="grade">5. Sınıf • 1. Ünite</span>
+        <h2>Kâinatın Kodu 3D</h2>
+        <p>Güneş ile Dünya arasındaki hassas dengeyi 3D uzayda test et, denge bozulursa neler olacağını canlı gör.</p>
+        <span class="go">3D Simülasyonu Aç →</span>
+      </a>
+
+      <a class="card" href="./5-sinif/yonerge.html">
+        <span class="grade">5. Sınıf • Proje Rehberi</span>
+        <h2>Öğrenci Yönergesi & Örnekler</h2>
+        <p>6 senaryo, Gemini/Antigravity komut şablonu, 3 fiziksel maket/afiş örneği ve 1 haftalık plan.</p>
+        <span class="go">Yönergeyi Görüntüle →</span>
+      </a>
+
+      <a class="card" href="./6-sinif/">
+        <span class="grade">6. Sınıf • 1. Ünite</span>
+        <h2>İlahi Sandık ve Felak Şifre Avı</h2>
+        <p>3 istasyonu geç, şifreyi çöz, sandığı aç ve Hakikat Rehberi Kartını kazan.</p>
+        <span class="go">Oyunu Başlat →</span>
+      </a>
+    </section>
+  </main>
+</body>
+</html>

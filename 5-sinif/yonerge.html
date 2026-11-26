@@ -1,0 +1,551 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>5. Sınıf Proje Yönergesi — Kâinatın Kodu: Denge Bozulursa!</title>
+  <style>
+    :root {
+      --ink: #1e293b;
+      --muted: #475569;
+      --bg: #f8fafc;
+      --paper: #ffffff;
+      --primary: #0f766e;
+      --primary-soft: #ccfbf1;
+      --accent: #d97706;
+      --accent-soft: #fef3c7;
+      --indigo: #4338ca;
+      --indigo-soft: #e0e7ff;
+      --border: #cbd5e1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+      padding: 20px 14px 50px;
+    }
+
+    .toolbar {
+      max-width: 920px;
+      margin: 0 auto 16px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-print { background: var(--primary); color: #fff; }
+    .btn-demo { background: var(--indigo); color: #fff; }
+    .btn:hover { filter: brightness(1.07); }
+
+    .sheet {
+      max-width: 920px;
+      margin: 0 auto;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 32px 34px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Başlık */
+    .hero {
+      border-bottom: 3px solid var(--primary);
+      padding-bottom: 18px;
+      margin-bottom: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 0.8rem;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .hero h1 {
+      font-size: 1.85rem;
+      color: #0f172a;
+      line-height: 1.2;
+      margin-bottom: 6px;
+    }
+
+    .hero p { color: var(--muted); font-size: 0.96rem; max-width: 600px; }
+
+    .meta-box {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.85rem;
+      min-width: 220px;
+    }
+    .meta-box div { margin-bottom: 4px; }
+    .meta-box div:last-child { margin-bottom: 0; }
+
+    /* Öğrenci Bilgi Satırı */
+    .student-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      background: #fffbeb;
+      border: 1px dashed var(--accent);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 24px;
+      font-size: 0.9rem;
+    }
+
+    h2 {
+      font-size: 1.22rem;
+      color: #0f172a;
+      margin: 24px 0 12px;
+      padding-left: 12px;
+      border-left: 4px solid var(--primary);
+    }
+
+    /* 4 Ortak Bölüm */
+    .pillars {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+    }
+
+    .pillar {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .pillar .num {
+      display: inline-flex;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.85rem;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 6px;
+    }
+    .pillar h3 { font-size: 0.98rem; margin-bottom: 4px; }
+    .pillar p { font-size: 0.86rem; color: var(--muted); }
+
+    /* 6 Senaryo */
+    .scenarios {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .scenario-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 15px;
+      background: #ffffff;
+    }
+    .scenario-card strong {
+      display: block;
+      color: var(--primary);
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+    }
+    .scenario-card p { font-size: 0.86rem; color: var(--muted); }
+
+    /* Kulvar Kutuları */
+    .track {
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+    .track.digital { border-color: #818cf8; background: #fafbff; }
+    .track.physical { border-color: #f59e0b; background: #fffdf7; }
+
+    .track-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .track-badge {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .digital .track-badge { background: var(--indigo-soft); color: var(--indigo); }
+    .physical .track-badge { background: var(--accent-soft); color: #b45309; }
+
+    .track ul {
+      padding-left: 20px;
+      margin: 8px 0 12px;
+      font-size: 0.9rem;
+    }
+    .track li { margin-bottom: 5px; }
+
+    /* Prompt Kutusu */
+    .prompt-box {
+      background: #1e293b;
+      color: #f1f5f9;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 0.86rem;
+      font-family: Consolas, "Courier New", monospace;
+      position: relative;
+      margin-top: 10px;
+      white-space: pre-wrap;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: #38bdf8;
+      color: #0f172a;
+      border: none;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Fiziksel Örnek Görseller */
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .sample-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sample-card img {
+      width: 100%;
+      height: 175px;
+      object-fit: cover;
+      display: block;
+      background: #e2e8f0;
+    }
+
+    .sample-card .cap {
+      padding: 11px 12px;
+    }
+    .sample-card h4 { font-size: 0.92rem; color: #0f172a; margin-bottom: 4px; }
+    .sample-card p { font-size: 0.82rem; color: var(--muted); }
+
+    /* 1 Haftalık Plan */
+    .week-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      margin-top: 8px;
+    }
+    .week-table th, .week-table td {
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      text-align: left;
+    }
+    .week-table th { background: #f1f5f9; color: #0f172a; }
+
+    /* Kontrol Listesi */
+    .checklist {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 8px 18px;
+      list-style: none;
+      font-size: 0.9rem;
+    }
+    .checklist li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 6px 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+    }
+    .box-icon {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      min-width: 16px;
+      border: 2px solid var(--primary);
+      border-radius: 4px;
+      margin-top: 3px;
+    }
+
+    @media (max-width: 720px) {
+      .sheet { padding: 20px 16px; }
+      .gallery { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .toolbar, .copy-btn { display: none !important; }
+      .sheet {
+        box-shadow: none;
+        border: none;
+        border-radius: 0;
+        padding: 10px 14px;
+        max-width: 100%;
+      }
+      .track, .sample-card, .pillar, .scenario-card { break-inside: avoid; }
+      .prompt-box {
+        background: #f1f5f9 !important;
+        color: #0f172a !important;
+        border: 1px solid #94a3b8;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <a class="btn btn-demo" href="./index.html" target="_blank">Örnek HTML Demosunu Aç</a>
+    <button class="btn btn-print" onclick="window.print()">Yazdır / PDF Kaydet</button>
+  </div>
+
+  <main class="sheet">
+    <!-- Üst Başlık -->
+    <header class="hero">
+      <div>
+        <span class="hero-tag">5. Sınıf DKAB • 1. Ünite Bireysel Proje</span>
+        <h1>Kâinatın Kodu: Denge Bozulursa!</h1>
+        <p>Evrendeki kusursuz ölçü ve düzeni kendi seçeceğin bir senaryo üzerinden keşfet; ister <strong>dijital bir web uygulaması</strong> ister <strong>etkileşimli bir maket/afiş</strong> tasarlayarak sınıfta sun!</p>
+      </div>
+      <div class="meta-box">
+        <div><strong>Çalışma Şekli:</strong> Bireysel (Evde Hazırlık)</div>
+        <div><strong>Süre:</strong> 1 Hafta</div>
+        <div><strong>Sunum Süresi:</strong> 1–2 Dakika</div>
+      </div>
+    </header>
+
+    <!-- Öğrenci Bilgi Kartı -->
+    <section class="student-strip">
+      <div><strong>Ad Soyad:</strong> ______________________</div>
+      <div><strong>Sınıf / No:</strong> ____________</div>
+      <div><strong>Seçtiğim Senaryo:</strong> ____________</div>
+      <div><strong>Teslim Tarihi:</strong> ____________</div>
+    </section>
+
+    <!-- 1. Ortak 4 Bölüm -->
+    <h2>1. Projende Mutlaka Bulunması Gereken 4 Bölüm</h2>
+    <section class="pillars">
+      <div class="pillar">
+        <span class="num">1</span>
+        <h3>Kusursuz Düzen</h3>
+        <p>Seçtiğin doğa veya uzay sistemi normalde nasıl bir ölçüyle tıkır tıkır çalışıyor?</p>
+      </div>
+      <div class="pillar">
+        <span class="num">2</span>
+        <h3>Denge Bozulursa!</h3>
+        <p>Bu ayardan tek bir parça bozulsa ne olur? <strong>Neden → 1. Etki → 2. Etki → Sonuç</strong> şeklinde en az 3 adım göster.</p>
+      </div>
+      <div class="pillar">
+        <span class="num">3</span>
+        <h3>Tefekkür Köşesi</h3>
+        <p><em>"Bu düzen tesadüf olsaydı ne olurdu?"</em> ve <em>"Bu ölçü bize Allah'ın hangi isimlerini (Alîm, Kadîr, Hakîm) gösterir?"</em> sorularını kendi cümlelerinle yanıtla.</p>
+      </div>
+      <div class="pillar">
+        <span class="num">4</span>
+        <h3>Kısa Sunum</h3>
+        <p>Sınıfta 1–2 dakikada çalışmanı bir <strong>"Son Dakika Haber Spikeri"</strong> veya <strong>"Bilim Sergisi Rehberi"</strong> gibi anlat.</p>
+      </div>
+    </section>
+
+    <!-- 2. Senaryolar -->
+    <h2>2. Kendi Senaryonu Seç (6 Seçenekten 1 Tanesi)</h2>
+    <section class="scenarios">
+      <div class="scenario-card">
+        <strong>Senaryo 1: Güneş'in İnce Ayarı</strong>
+        <p>Dünya, Güneş'e %5 daha yakın veya %5 daha uzak olsaydı canlı yaşamı nasıl etkilenirdi?</p>
+      </div>
+      <div class="scenario-card">
+        <strong>Senaryo 2: Suyun Sonsuz Yolculuğu</strong>
+        <p>Yağmur döngüsü dursaydı ya da donan su (buz) yüzeyde yüzmeyip dibe çökseydi ne olurdu?</p>
+      </div>
+      <div class="scenario-card">
+        <strong>Senaryo 3: Sessiz Kahramanlar — Arılar</strong>
+        <p>Arılar bir sabah kaybolsa ve çiçekleri tozlaştırmasa market raflarına ve doğaya ne yansırdı?</p>
+      </div>
+      <div class="scenario-card">
+        <strong>Senaryo 4: Görünmez Kalkan — Oksijen</strong>
+        <p>Havadaki oksijen oranı %21 yerine çok yüksek (sürekli yangınlar) veya çok düşük olsaydı ne olurdu?</p>
+      </div>
+      <div class="scenario-card">
+        <strong>Senaryo 5: Vücudumuzdaki Gizli Fabrika</strong>
+        <p>Kalbimiz biz düşünmeden atmasaydı ya da ağaçlarla akciğerlerimiz arasındaki denge olmasaydı ne olurdu?</p>
+      </div>
+      <div class="scenario-card">
+        <strong>Senaryo 6: Gece ve Gündüzün Ritmi</strong>
+        <p>Dünya kendi ekseninde dönmeyi bıraksa, bir taraf hep gündüz bir taraf hep gece kalsaydı ne olurdu?</p>
+      </div>
+    </section>
+
+    <!-- 3. Kulvar Seçimi -->
+    <h2>3. Üretim Yolunu Seç (A veya B Kulvarı)</h2>
+
+    <!-- Kulvar A -->
+    <section class="track digital">
+      <div class="track-header">
+        <h3>Kulvar A — Dijital Tasarım (Google Gemini / Antigravity ile HTML)</h3>
+        <span class="track-badge">Bilgisayar / Tablet ile Hazırlayanlar İçin</span>
+      </div>
+      <p style="font-size:0.9rem; color:var(--muted);">
+        Bilgisayarın veya tabletin varsa yapay zekâ araçlarını (<strong>Google Gemini</strong> veya <strong>Antigravity</strong>) kullanarak etkileşimli tek dosya bir web sayfası (<code>.html</code>) tasarlayabilirsin.
+      </p>
+      <ul>
+        <li><strong>Etkileşim Şartı:</strong> Sayfanda mutlaka <em>"Dengeyi Boz"</em> ve <em>"Kusursuz Dengeye Dön"</em> butonları veya bir kaydırıcı olsun.</li>
+        <li><strong>Özveri Kuralı:</strong> Yapay zekâdan gelen ilk sonucu aynen alıp bırakma! Renkleri, görselleri veya açıklamaları en az <strong>1–2 kez düzenlet</strong> ve <em>Tefekkür Köşesi</em> metnini mutlaka <strong>kendi cümlelerinle</strong> yaz.</li>
+        <li><strong>Teslim:</strong> Oluşturduğun <code>.html</code> dosyasını (ve kullandığın komutu) USB bellek ile veya öğretmenin belirttiği dijital paylaşım yolundan teslim et.</li>
+      </ul>
+
+      <strong style="font-size:0.88rem; color:var(--indigo);">Başlangıç İçin Hazır Komut (Prompt) Şablonu — Köşeli parantezleri kendi bilgilerinle doldur:</strong>
+      <div class="prompt-box" id="promptText">
+        <button class="copy-btn" onclick="copyPrompt()">Kopyala</button>Ben 5. sınıf öğrencisiyim. Din Kültürü dersi "Kâinatın Kodu: Denge Bozulursa!" projem için tek dosya bir HTML web sayfası yapmak istiyorum.
+
+Seçtiğim Senaryo: [BURAYA SEÇTİĞİN SENARYOYU YAZ]
+Normal Düzen Nasıl İşliyor?: [KENDİ CÜMLENLE 2 CÜMLE YAZ]
+Denge Bozulunca Sırasıyla Ne Olur?:
+1. Adım: [1. ETKİYİ YAZ]
+2. Adım: [2. ETKİYİ YAZ]
+3. Sonuç: [SONUCU YAZ]
+Tefekkür Cevabım: [BU DÜZEN TESADÜF OLSAYDI NE OLURDU? ALLAH'IN HANGİ İSİMLERİNİ GÖSTERİR?]
+
+İstediklerim:
+- Renkli, 5. sınıfların ilgisini çekecek modern bir tasarım olsun.
+- Üstte "Dengeyi Boz" ve "Kusursuz Dengeye Dön" butonları olsun; basınca görsel ve yazılar değişsin.
+- En altta sınıfta okumam için 3 cümlelik "Son Dakika Haber Bülteni" kutusu eklensin.</div>
+    </section>
+
+    <!-- Kulvar B -->
+    <section class="track physical">
+      <div class="track-header">
+        <h3>Kulvar B — Fiziksel Tasarım (Etkileşimli Maket, Açılır Afiş veya Dönen Çark)</h3>
+        <span class="track-badge">El Becerisi / Karton & Maket ile Hazırlayanlar İçin</span>
+      </div>
+      <p style="font-size:0.9rem; color:var(--muted);">
+        Sadece kartona düz yazı yazmak yerine, bakan arkadaşlarının <strong>dokunup çevirebileceği veya açabileceği</strong> özverili bir tasarım seç! Aşağıdaki 3 modelden birini örnek alabilirsin:
+      </p>
+
+      <div class="gallery">
+        <article class="sample-card">
+          <img src="gorseller/ornek_iki_yuzlu_maket.jpg" alt="İki Yüzlü 3D Maket Örneği" />
+          <div class="cap">
+            <h4>Model 1: İki Yüzlü 3D Maket</h4>
+            <p>Mukavva/kartonu ortadan ikiye böl. Sol tarafta canlı <strong>Kusursuz Denge</strong>, sağ tarafta kurumuş/bozulmuş <strong>Kriz Hâli</strong> olsun.</p>
+          </div>
+        </article>
+
+        <article class="sample-card">
+          <img src="gorseller/ornek_acilir_pencereli_afis.jpg" alt="Açılır Pencereli Afiş Örneği" />
+          <div class="cap">
+            <h4>Model 2: Açılır Pencereli Afiş</h4>
+            <p>Karton üzerine renkli kağıtlardan kapakçıklar yapıştır. Kapağın üstüne soruyu yaz; kapağı açınca altında zincirleme sonuç ve tefekkür notu çıksın.</p>
+          </div>
+        </article>
+
+        <article class="sample-card">
+          <img src="gorseller/ornek_donen_denge_carki.jpg" alt="Dönen Denge Çarkı Örneği" />
+          <div class="cap">
+            <h4>Model 3: Dönen Denge Çarkı</h4>
+            <p>İki karton daireyi ortadan raptiye ile birleştir. Üstteki daireye bir pencere kes; çarkı çevirdikçe <strong>Neden → Etki → Sonuç</strong> sırayla görünsün.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 4. 1 Haftalık Plan -->
+    <h2>4. Son Güne Bırakma: 1 Haftalık Çalışma Planı</h2>
+    <table class="week-table">
+      <thead>
+        <tr>
+          <th style="width:18%;">Gün</th>
+          <th>Yapılacaklar</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>1. – 2. Gün</strong></td>
+          <td>6 senaryodan birini seç, ders kitabından ve güvenilir kaynaklardan kısa notlar çıkar. A mı B kulvarı mı karar ver.</td>
+        </tr>
+        <tr>
+          <td><strong>3. – 4. Gün</strong></td>
+          <td>Tasarımına başla! (Kulvar A: Gemini/Antigravity ile ilk sayfayı oluştur. Kulvar B: Malzemeleri topla, maket/karton iskeletini kur.)</td>
+        </tr>
+        <tr>
+          <td><strong>5. – 6. Gün</strong></td>
+          <td>Geliştirme ve süsleme günü! Tefekkür Köşesi cevaplarını ekle; yazım hatalarını, renkleri ve sağlamlığı kontrol et.</td>
+        </tr>
+        <tr>
+          <td><strong>7. Gün</strong></td>
+          <td>Ayna karşısında veya ailene 1–2 dakikalık sunum provası yap. Kontrol listesini işaretle ve çantana/USB'ne hazırla!</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- 5. Kontrol Listesi -->
+    <h2>5. Teslim Etmeden Önce Kendini Kontrol Et (Özveri Listesi)</h2>
+    <ul class="checklist">
+      <li><span class="box-icon"></span><span>Seçtiğim senaryonun <strong>normal (dengeli)</strong> işleyişini açıkça anlattım.</span></li>
+      <li><span class="box-icon"></span><span>Denge bozulduğunda olacakları en az <strong>3 aşamalı zincirleme etki</strong> ile gösterdim.</span></li>
+      <li><span class="box-icon"></span><span><strong>"Tesadüf olsaydı ne olurdu?"</strong> sorusunu kendi cümlelerimle yanıtladım.</span></li>
+      <li><span class="box-icon"></span><span>Bu düzenin <strong>Allah'ın hangi isimlerini</strong> (Alîm, Kadîr, Hakîm vb.) gösterdiğini ekledim.</span></li>
+      <li><span class="box-icon"></span><span>Tasarımım etkileşimli (tıklanabilir buton / açılır kapak / dönen çark / 3D iki yüzlü maket).</span></li>
+      <li><span class="box-icon"></span><span>Yazılarım okunaklı, düzenli ve görsel açıdan özenle hazırlandı.</span></li>
+      <li><span class="box-icon"></span><span>Adım, soyadım ve sınıfım projenin üzerinde görünüyor.</span></li>
+      <li><span class="box-icon"></span><span>Sınıfta yapacağım 1–2 dakikalık kısa sunuma hazırlandım.</span></li>
+    </ul>
+  </main>
+
+  <script>
+    function copyPrompt() {
+      const box = document.getElementById("promptText");
+      const text = box.innerText.replace(/^Kopyala\s*/, "");
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = box.querySelector(".copy-btn");
+        btn.textContent = "Kopyalandı!";
+        setTimeout(() => (btn.textContent = "Kopyala"), 1800);
+      });
+    }
+  </script>
+</body>
+</html>
+

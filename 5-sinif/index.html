@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kâinatın Kodu 3D — Güneş'in İnce Ayarı</title>
+  <style>
+    :root {
+      --panel-bg: rgba(10, 15, 30, 0.72);
+      --panel-border: rgba(255, 255, 255, 0.14);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --ok: #10b981;
+      --hot: #ef4444;
+      --cold: #38bdf8;
+      --gold: #f59e0b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #030712;
+      color: var(--text-main);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      user-select: none;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+    }
+
+    /* Yüzen Üst Sol Başlık & Telemetri */
+    .hud-top-left {
+      position: fixed;
+      top: 18px;
+      left: 20px;
+      z-index: 10;
+      pointer-events: none;
+      max-width: 440px;
+    }
+
+    .hud-top-left h1 {
+      font-size: 1.38rem;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      color: #ffffff;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.7);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hud-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.22);
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      color: #fde68a;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .telemetry-line {
+      margin-top: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(14px);
+      padding: 6px 13px;
+      border-radius: 999px;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 10px var(--ok);
+      transition: all 0.3s ease;
+    }
+    .status-dot.hot { background: var(--hot); box-shadow: 0 0 12px var(--hot); }
+    .status-dot.cold { background: var(--cold); box-shadow: 0 0 12px var(--cold); }
+
+    /* Yüzen Üst Sağ Kamera & Görünüm Kontrolleri */
+    .hud-top-right {
+      position: fixed;
+      top: 18px;
+      right: 20px;
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 7px;
+      max-width: 560px;
+    }
+
+    .pill-btn {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      color: #e2e8f0;
+      backdrop-filter: blur(14px);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .pill-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.35);
+      transform: translateY(-1px);
+    }
+    .pill-btn.active {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: #ffffff;
+    }
+    .pill-btn.gold-btn {
+      border-color: rgba(245, 158, 11, 0.5);
+      color: #fde68a;
+    }
+    .pill-btn.gold-btn.active {
+      background: #f59e0b;
+      color: #0f172a;
+      border-color: #f59e0b;
+    }
+
+    /* Sağ Yan Bilgi Paneli (Zincirleme Etki + Tefekkür) */
+    .side-panel {
+      position: fixed;
+      top: 72px;
+      right: 20px;
+      width: 330px;
+      max-height: calc(100vh - 205px);
+      overflow-y: auto;
+      z-index: 10;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(18px);
+      border-radius: 20px;
+      padding: 16px 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    }
+
+    .side-panel.hidden {
+      transform: translateX(370px);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .side-panel::-webkit-scrollbar { width: 5px; }
+    .side-panel::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 99px; }
+
+    .panel-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      padding: 7px 8px;
+      border-radius: 9px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .tab-btn.active {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+    }
+
+    .chain-step {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 13px;
+      padding: 10px 12px;
+      margin-bottom: 9px;
+    }
+    .chain-step .tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+      background: rgba(16, 185, 129, 0.22);
+      color: #6ee7b7;
+    }
+    .chain-step.hot .tag { background: rgba(239, 68, 68, 0.24); color: #fca5a5; }
+    .chain-step.cold .tag { background: rgba(56, 189, 248, 0.24); color: #bae6fd; }
+
+    .chain-step h4 { font-size: 0.9rem; margin-bottom: 3px; color: #fff; }
+    .chain-step p { font-size: 0.8rem; color: #cbd5e1; line-height: 1.45; }
+
+    .tefekkur-box {
+      background: linear-gradient(145deg, rgba(245, 158, 11, 0.16), rgba(15, 23, 42, 0.6));
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 14px;
+      padding: 12px 13px;
+      margin-bottom: 10px;
+    }
+    .tefekkur-box h4 { color: #fde68a; font-size: 0.88rem; margin-bottom: 5px; }
+    .tefekkur-box p { font-size: 0.82rem; color: #e2e8f0; line-height: 1.5; }
+
+    .esma-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .esma-chip {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.22);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fef08a;
+    }
+
+    /* Alt Yüzen Kontrol Dock (Stüdyo Tarzı) */
+    .hud-bottom {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(860px, calc(100vw - 28px));
+      z-index: 10;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(18px);
+      border-radius: 22px;
+      padding: 14px 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    }
+
+    .dock-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .play-cluster {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .play-btn {
+      background: #ffffff;
+      color: #0f172a;
+      border: none;
+      border-radius: 999px;
+      padding: 7px 15px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.15s ease;
+    }
+    .play-btn:hover { transform: scale(1.03); }
+
+    .metric-pill {
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .preset-cluster {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .preset-btn {
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.06);
+      color: #e2e8f0;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .preset-btn:hover { background: rgba(255, 255, 255, 0.14); }
+    .preset-btn.hot.active { background: #dc2626; border-color: #f87171; color: #fff; }
+    .preset-btn.ok.active { background: #059669; border-color: #34d399; color: #fff; }
+    .preset-btn.cold.active { background: #0284c7; border-color: #38bdf8; color: #fff; }
+
+    .slider-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .slider-edge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+      opacity: 0.85;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ef4444 0%, #f59e0b 25%, #10b981 50%, #38bdf8 75%, #6366f1 100%);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #0f172a;
+      box-shadow: 0 0 14px rgba(255, 255, 255, 0.9);
+      cursor: grab;
+    }
+
+    /* Son Dakika TV Haber Bandı */
+    .news-banner {
+      position: fixed;
+      bottom: 126px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      width: min(860px, calc(100vw - 28px));
+      z-index: 12;
+      background: linear-gradient(90deg, rgba(153, 27, 27, 0.94), rgba(185, 28, 28, 0.94));
+      border: 1px solid #fca5a5;
+      border-radius: 14px;
+      padding: 11px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s ease;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.6);
+    }
+    .news-banner.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+    .news-banner.ok-mode {
+      background: linear-gradient(90deg, rgba(6, 95, 70, 0.94), rgba(4, 120, 87, 0.94));
+      border-color: #6ee7b7;
+    }
+    .news-banner.cold-mode {
+      background: linear-gradient(90deg, rgba(12, 74, 110, 0.94), rgba(3, 105, 161, 0.94));
+      border-color: #7dd3fc;
+    }
+    .live-chip {
+      background: #ffffff;
+      color: #991b1b;
+      font-weight: 900;
+      font-size: 0.72rem;
+      padding: 4px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+      letter-spacing: 0.5px;
+    }
+    .news-banner.ok-mode .live-chip { color: #065f46; }
+    .news-banner.cold-mode .live-chip { color: #0c4a6e; }
+    .news-banner p { font-size: 0.85rem; line-height: 1.4; color: #fff; }
+
+    .drag-hint {
+      position: fixed;
+      bottom: 128px;
+      left: 20px;
+      z-index: 9;
+      font-size: 0.76rem;
+      color: rgba(226, 232, 240, 0.65);
+      pointer-events: none;
+    }
+
+    @media (max-width: 780px) {
+      .side-panel { width: calc(100vw - 28px); right: 14px; top: auto; bottom: 130px; max-height: 42vh; }
+      .drag-hint { display: none; }
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.164.1/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.164.1/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <!-- Üst Sol Telemetri -->
+  <div class="hud-top-left">
+    <h1>Kâinatın Kodu 3D <span class="hud-badge">5. Sınıf DKAB</span></h1>
+    <div class="telemetry-line">
+      <span class="status-dot" id="statusDot"></span>
+      <span id="telemetryText">150,0 Milyon km • +15 °C • Kusursuz Denge</span>
+    </div>
+  </div>
+
+  <!-- Üst Sağ Kamera & Görünüm Kontrolleri -->
+  <div class="hud-top-right">
+    <button class="pill-btn active" data-cam="overview" onclick="setCameraView('overview', this)">Genel Görünüm</button>
+    <button class="pill-btn" data-cam="earth" onclick="setCameraView('earth', this)">Dünya Yakın Plan</button>
+    <button class="pill-btn" data-cam="top" onclick="setCameraView('top', this)">Yörünge Kuşbakışı</button>
+    <button class="pill-btn gold-btn" id="newsToggleBtn" onclick="toggleNews()">Son Dakika Bülteni</button>
+    <button class="pill-btn" id="panelToggleBtn" onclick="toggleSidePanel()">Bilgi Paneli</button>
+  </div>
+
+  <!-- Sağ Yan Panel -->
+  <aside class="side-panel" id="sidePanel">
+    <div class="panel-tabs">
+      <button class="tab-btn active" id="tabChain" onclick="switchTab('chain')">Zincirleme Etki</button>
+      <button class="tab-btn" id="tabTefekkur" onclick="switchTab('tefekkur')">Tefekkür Köşesi</button>
+    </div>
+
+    <div id="chainContent"></div>
+
+    <div id="tefekkurContent" style="display:none;">
+      <div class="tefekkur-box">
+        <h4>Bu düzen tesadüf olsaydı ne olurdu?</h4>
+        <p>
+          Dünya, Güneş'e sadece %5 daha yakın olsaydı okyanuslar kaynayıp buharlaşır, %5 daha uzak olsaydı tüm gezegen buzla kaplanırdı. Milyonlarca kilometrelik uzayda bu hassas "yaşam kuşağında" kalmamız tesadüf değil, kusursuz bir ölçüdür.
+        </p>
+      </div>
+      <div class="tefekkur-box">
+        <h4>Bu ahenk bize neyi gösterir?</h4>
+        <p>
+          <em>"Biz her şeyi bir ölçüye göre yarattık."</em> (Kamer Suresi, 49)<br />
+          Güneş, Dünya ve Ay arasındaki bu hassas denge, evreni yaratan Allah'ın sonsuz ilmini, kudretini ve merhametini gösterir.
+        </p>
+        <div class="esma-row">
+          <span class="esma-chip">Alîm (Her şeyi bilen)</span>
+          <span class="esma-chip">Kadîr (Sonsuz güç)</span>
+          <span class="esma-chip">Hakîm (Hikmetli yaratan)</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- TV Haber Bandı -->
+  <div class="news-banner" id="newsBanner">
+    <span class="live-chip">CANLI BÜLTEN</span>
+    <p id="newsText"></p>
+  </div>
+
+  <div class="drag-hint">Fare ile sürükleyerek 360° döndür • Tekerlek ile yakınlaştır</div>
+
+  <!-- Alt Kontrol Dock -->
+  <div class="hud-bottom">
+    <div class="dock-top">
+      <div class="play-cluster">
+        <button class="play-btn" id="tourBtn" onclick="toggleTour()">▶ Otomatik Tur</button>
+        <span class="metric-pill" id="tempBadge">Sıcaklık: +15 °C</span>
+        <span class="metric-pill" id="offsetBadge">Sapma: %0</span>
+      </div>
+      <div class="preset-cluster">
+        <button class="preset-btn hot" id="btnHot" onclick="animateOffset(-6)">-%5 Yaklaştır (Kavrulma)</button>
+        <button class="preset-btn ok active" id="btnOk" onclick="animateOffset(0)">%0 Kusursuz Ölçü</button>
+        <button class="preset-btn cold" id="btnCold" onclick="animateOffset(6)">+%5 Uzaklaştır (Buzul)</button>
+      </div>
+    </div>
+
+    <div class="slider-wrap">
+      <span class="slider-edge" style="color:#fca5a5;">Güneş'e Çok Yakın</span>
+      <input type="range" id="distanceSlider" min="-10" max="10" step="0.1" value="0" />
+      <span class="slider-edge" style="color:#bae6fd;">Güneş'ten Çok Uzak</span>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+    // =========================================================================
+    // 1. SAHNE, KAMERA VE RENDERER
+    // =========================================================================
+    const container = document.getElementById("canvas-container");
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x030712, 0.0045);
+
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 400);
+    camera.position.set(10, 9.5, 22);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.18;
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.minDistance = 4.5;
+    controls.maxDistance = 52;
+    controls.target.set(3.5, 0, 0);
+
+    // =========================================================================
+    // 2. PROSEDÜREL YÜKSEK ÇÖZÜNÜRLÜKLÜ DOKULAR (ÇEVRİMDIŞI KUSURSUZ ÇALIŞIR)
+    // =========================================================================
+    function createSunTexture() {
+      const c = document.createElement("canvas");
+      c.width = 512; c.height = 256;
+      const ctx = c.getContext("2d");
+      const grad = ctx.createLinearGradient(0, 0, 512, 256);
+      grad.addColorStop(0, "#fbbf24");
+      grad.addColorStop(0.5, "#f97316");
+      grad.addColorStop(1, "#ea580c");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 512, 256);
+
+      for (let i = 0; i < 650; i++) {
+        const x = Math.random() * 512;
+        const y = Math.random() * 256;
+        const r = 4 + Math.random() * 20;
+        const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+        const bright = Math.random() > 0.45;
+        g.addColorStop(0, bright ? "rgba(254, 240, 138, 0.55)" : "rgba(180, 40, 10, 0.35)");
+        g.addColorStop(1, "rgba(255, 160, 0, 0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    function createGlowSpriteTexture(innerColor, midColor, outerColor) {
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext("2d");
+      const g = ctx.createRadialGradient(128, 128, 8, 128, 128, 128);
+      g.addColorStop(0, innerColor);
+      g.addColorStop(0.32, midColor);
+      g.addColorStop(0.7, outerColor);
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 256, 256);
+      return new THREE.CanvasTexture(c);
+    }
+
+    // Sabit kıta şekilleri (3 durum arasında aynı kıtalar kavrulsun / buz tutsun)
+    const CONTINENTS = [
+      { x: 170, y: 110, rx: 68, ry: 42, rot: -0.2 },
+      { x: 225, y: 190, rx: 40, ry: 55, rot: 0.15 },
+      { x: 460, y: 105, rx: 75, ry: 42, rot: 0.1 },
+      { x: 510, y: 195, rx: 52, ry: 60, rot: -0.1 },
+      { x: 670, y: 120, rx: 110, ry: 52, rot: 0.08 },
+      { x: 780, y: 245, rx: 46, ry: 30, rot: -0.25 },
+      { x: 350, y: 65, rx: 42, ry: 22, rot: 0.2 },
+      { x: 890, y: 155, rx: 55, ry: 34, rot: 0.12 }
+    ];
+
+    function drawEarthCanvas(mode) {
+      const c = document.createElement("canvas");
+      c.width = 1024; c.height = 512;
+      const ctx = c.getContext("2d");
+
+      // Okyanus zemini
+      if (mode === "ok") {
+        const g = ctx.createLinearGradient(0, 0, 0, 512);
+        g.addColorStop(0, "#0c4a6e");
+        g.addColorStop(0.5, "#0369a1");
+        g.addColorStop(1, "#0c4a6e");
+        ctx.fillStyle = g;
+      } else if (mode === "hot") {
+        const g = ctx.createLinearGradient(0, 0, 0, 512);
+        g.addColorStop(0, "#7c2d12");
+        g.addColorStop(0.5, "#b91c1c");
+        g.addColorStop(1, "#7c2d12");
+        ctx.fillStyle = g;
+      } else {
+        const g = ctx.createLinearGradient(0, 0, 0, 512);
+        g.addColorStop(0, "#e0f2fe");
+        g.addColorStop(0.5, "#7dd3fc");
+        g.addColorStop(1, "#e0f2fe");
+        ctx.fillStyle = g;
+      }
+      ctx.fillRect(0, 0, 1024, 512);
+
+      // Kıtalar
+      CONTINENTS.forEach((ct, idx) => {
+        ctx.save();
+        ctx.translate(ct.x, ct.y);
+        ctx.rotate(ct.rot);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, ct.rx, ct.ry, 0, 0, Math.PI * 2);
+        if (mode === "ok") {
+          ctx.fillStyle = idx % 2 === 0 ? "#16a34a" : "#22c55e";
+        } else if (mode === "hot") {
+          ctx.fillStyle = idx % 2 === 0 ? "#451a03" : "#78350f";
+        } else {
+          ctx.fillStyle = idx % 2 === 0 ? "#f8fafc" : "#e2e8f0";
+        }
+        ctx.fill();
+
+        // Kıtaların içinde topografik detaylar
+        ctx.beginPath();
+        ctx.ellipse(ct.rx * 0.18, -ct.ry * 0.1, ct.rx * 0.55, ct.ry * 0.45, 0.3, 0, Math.PI * 2);
+        if (mode === "ok") ctx.fillStyle = "rgba(134, 239, 172, 0.35)";
+        else if (mode === "hot") ctx.fillStyle = "rgba(251, 146, 60, 0.45)";
+        else ctx.fillStyle = "rgba(255, 255, 255, 0.6)";
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // Kızgın çatlaklar veya buz kırıkları
+      if (mode === "hot") {
+        ctx.strokeStyle = "rgba(254, 215, 170, 0.5)";
+        ctx.lineWidth = 2;
+        for (let i = 0; i < 45; i++) {
+          const sx = Math.random() * 1024;
+          const sy = 60 + Math.random() * 390;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.lineTo(sx + (Math.random() - 0.5) * 60, sy + (Math.random() - 0.5) * 35);
+          ctx.stroke();
+        }
+      }
+
+      // Kutup buzulları
+      if (mode === "ok") {
+        ctx.fillStyle = "rgba(248, 250, 252, 0.92)";
+        ctx.fillRect(0, 0, 1024, 34);
+        ctx.fillRect(0, 478, 1024, 34);
+      } else if (mode === "cold") {
+        ctx.fillStyle = "rgba(255, 255, 255, 0.65)";
+        ctx.fillRect(0, 0, 1024, 130);
+        ctx.fillRect(0, 382, 1024, 130);
+      }
+
+      return new THREE.CanvasTexture(c);
+    }
+
+    function createCloudTexture() {
+      const c = document.createElement("canvas");
+      c.width = 512; c.height = 256;
+      const ctx = c.getContext("2d");
+      ctx.clearRect(0, 0, 512, 256);
+      for (let i = 0; i < 120; i++) {
+        const x = Math.random() * 512;
+        const y = 25 + Math.random() * 206;
+        const rx = 18 + Math.random() * 38;
+        const ry = 6 + Math.random() * 14;
+        const g = ctx.createRadialGradient(x, y, 2, x, y, rx);
+        g.addColorStop(0, "rgba(255,255,255,0.62)");
+        g.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      return new THREE.CanvasTexture(c);
+    }
+
+    const texEarthOk = drawEarthCanvas("ok");
+    const texEarthHot = drawEarthCanvas("hot");
+    const texEarthCold = drawEarthCanvas("cold");
+    const texClouds = createCloudTexture();
+    const texSun = createSunTexture();
+
+    // =========================================================================
+    // 3. YILDIZ ALANI (3D PARÇACIK UZAYI)
+    // =========================================================================
+    const starGeo = new THREE.BufferGeometry();
+    const starCount = 2200;
+    const starPos = new Float32Array(starCount * 3);
+    const starColors = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i++) {
+      const r = 45 + Math.random() * 140;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(2 * Math.random() - 1);
+      starPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+      starPos[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+      starPos[i * 3 + 2] = r * Math.cos(phi);
+
+      const tint = Math.random();
+      const col = tint > 0.7 ? new THREE.Color(0xbae6fd) : tint > 0.35 ? new THREE.Color(0xffffff) : new THREE.Color(0xfef08a);
+      starColors[i * 3] = col.r;
+      starColors[i * 3 + 1] = col.g;
+      starColors[i * 3 + 2] = col.b;
+    }
+    starGeo.setAttribute("position", new THREE.BufferAttribute(starPos, 3));
+    starGeo.setAttribute("color", new THREE.BufferAttribute(starColors, 3));
+    const starField = new THREE.Points(
+      starGeo,
+      new THREE.PointsMaterial({ size: 0.42, vertexColors: true, transparent: true, opacity: 0.88 })
+    );
+    scene.add(starField);
+
+    // =========================================================================
+    // 4. GÜNEŞ (3D KÜRE + ÇİFT KORONA HALESİ + IŞIK KAYNAĞI)
+    // =========================================================================
+    const sunGroup = new THREE.Group();
+    sunGroup.position.set(-7.5, 0, 0);
+    scene.add(sunGroup);
+
+    const sunMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(3.8, 64, 64),
+      new THREE.MeshBasicMaterial({ map: texSun })
+    );
+    sunGroup.add(sunMesh);
+
+    const coronaSprite = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: createGlowSpriteTexture("rgba(254, 240, 138, 0.95)", "rgba(249, 115, 22, 0.48)", "rgba(234, 88, 12, 0.08)"),
+        blending: THREE.AdditiveBlending,
+        transparent: true,
+        depthWrite: false
+      })
+    );
+    coronaSprite.scale.set(16.5, 16.5, 1);
+    sunGroup.add(coronaSprite);
+
+    const sunLight = new THREE.PointLight(0xfff5e0, 5.2, 120, 0.35);
+    sunGroup.add(sunLight);
+
+    scene.add(new THREE.AmbientLight(0x334155, 0.9));
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.55);
+    rimLight.position.set(15, 12, -14);
+    scene.add(rimLight);
+
+    // =========================================================================
+    // 5. YAŞAM KUŞAĞI HALKALARI (TEHLİKE VE İDEAL BÖLGE GÖSTERGESİ)
+    // =========================================================================
+    function createZoneArc(radius, color, opacity) {
+      const geo = new THREE.RingGeometry(radius - 0.05, radius + 0.05, 96);
+      const mat = new THREE.MeshBasicMaterial({
+        color,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.rotation.x = Math.PI / 2;
+      return mesh;
+    }
+
+    const hotRing = createZoneArc(11.0, 0xef4444, 0.35);
+    const idealRing = createZoneArc(15.2, 0x10b981, 0.55);
+    const coldRing = createZoneArc(19.4, 0x38bdf8, 0.35);
+    sunGroup.add(hotRing, idealRing, coldRing);
+
+    // =========================================================================
+    // 6. DÜNYA SİSTEMİ (DÜNYA + BULUTLAR + ATMOSFER + AY)
+    // =========================================================================
+    const earthSystem = new THREE.Group();
+    earthSystem.position.set(7.7, 0, 0);
+    scene.add(earthSystem);
+
+    // 3 katmanlı Dünya yüzeyi (pürüzsüz geçiş için cross-fade)
+    const earthGeo = new THREE.SphereGeometry(1.75, 64, 64);
+
+    const earthOkMat = new THREE.MeshStandardMaterial({
+      map: texEarthOk,
+      roughness: 0.55,
+      metalness: 0.08
+    });
+    const earthOkMesh = new THREE.Mesh(earthGeo, earthOkMat);
+    earthSystem.add(earthOkMesh);
+
+    const earthHotMat = new THREE.MeshStandardMaterial({
+      map: texEarthHot,
+      roughness: 0.72,
+      emissive: new THREE.Color(0x991b1b),
+      emissiveIntensity: 0.35,
+      transparent: true,
+      opacity: 0
+    });
+    const earthHotMesh = new THREE.Mesh(new THREE.SphereGeometry(1.76, 64, 64), earthHotMat);
+    earthSystem.add(earthHotMesh);
+
+    const earthColdMat = new THREE.MeshStandardMaterial({
+      map: texEarthCold,
+      roughness: 0.32,
+      metalness: 0.15,
+      transparent: true,
+      opacity: 0
+    });
+    const earthColdMesh = new THREE.Mesh(new THREE.SphereGeometry(1.762, 64, 64), earthColdMat);
+    earthSystem.add(earthColdMesh);
+
+    // Bulut katmanı
+    const cloudsMat = new THREE.MeshStandardMaterial({
+      map: texClouds,
+      transparent: true,
+      opacity: 0.72,
+      depthWrite: false
+    });
+    const cloudsMesh = new THREE.Mesh(new THREE.SphereGeometry(1.82, 48, 48), cloudsMat);
+    earthSystem.add(cloudsMesh);
+
+    // Atmosfer Halesi
+    const atmoSprite = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: createGlowSpriteTexture("rgba(56, 189, 248, 0.0)", "rgba(56, 189, 248, 0.45)", "rgba(14, 165, 233, 0.0)"),
+        blending: THREE.AdditiveBlending,
+        transparent: true,
+        depthWrite: false
+      })
+    );
+    atmoSprite.scale.set(5.4, 5.4, 1);
+    earthSystem.add(atmoSprite);
+
+    // Ay ve Ay Yörüngesi
+    const moonPivot = new THREE.Group();
+    earthSystem.add(moonPivot);
+    const moonMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(0.42, 32, 32),
+      new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.85 })
+    );
+    moonMesh.position.set(3.2, 0.45, 0);
+    moonPivot.add(moonMesh);
+
+    // =========================================================================
+    // 7. GÜNEŞ RÜZGÂRI / BUZ PARÇACIK EFEKTİ
+    // =========================================================================
+    const fxCount = 160;
+    const fxGeo = new THREE.BufferGeometry();
+    const fxPos = new Float32Array(fxCount * 3);
+    for (let i = 0; i < fxCount; i++) {
+      fxPos[i * 3] = (Math.random() - 0.5) * 14;
+      fxPos[i * 3 + 1] = (Math.random() - 0.5) * 6;
+      fxPos[i * 3 + 2] = (Math.random() - 0.5) * 6;
+    }
+    fxGeo.setAttribute("position", new THREE.BufferAttribute(fxPos, 3));
+    const fxMat = new THREE.PointsMaterial({
+      color: 0xfde68a,
+      size: 0.14,
+      transparent: true,
+      opacity: 0.25,
+      blending: THREE.AdditiveBlending
+    });
+    const fxParticles = new THREE.Points(fxGeo, fxMat);
+    scene.add(fxParticles);
+
+    // =========================================================================
+    // 8. SİMÜLASYON DURUMU VE İÇERİK VERİLERİ
+    // =========================================================================
+    let currentOffset = 0; // -10 .. +10
+    let targetOffset = 0;
+    let tourActive = false;
+    let tourTime = 0;
+    let camMode = "overview";
+
+    const camTargetPos = new THREE.Vector3(10, 9.5, 22);
+    const camTargetLook = new THREE.Vector3(3.5, 0, 0);
+    let isCameraTransitioning = false;
+
+    const CONTENT = {
+      hot: {
+        cls: "hot",
+        status: "KRİZ: AŞIRI ISINMA!",
+        news: "SON DAKİKA! Dünya yörüngesi Güneş'e yaklaştı. Okyanuslar hızla buharlaşıyor, tarım alanları kuruyor. Bilim insanları bu ince ayardaki en ufak sapmanın bile yaşamı imkânsız hâle getirdiğini açıkladı!",
+        steps: [
+          { tag: "Neden", title: "Güneş'e %5+ Yaklaşma", desc: "Dünya, ideal yaşam kuşağından çıkarak kavurucu iç bölgeye girdi." },
+          { tag: "1. Etki", title: "Okyanuslar Buharlaşır", desc: "Yoğun güneş ışınları denizleri ve gölleri hızla kurutur, yoğun buhar örtüsü oluşur." },
+          { tag: "2. Etki", title: "Bitki Örtüsü Yok Olur", desc: "Aşırı sıcaklık ve susuzluk nedeniyle ormanlar ve gıda kaynakları tükenir." },
+          { tag: "Sonuç", title: "Yaşanamaz Kızgın Gezegen", desc: "Dünya, canlıların barınamadığı kavurucu bir gezegene dönüşür." }
+        ]
+      },
+      ok: {
+        cls: "ok",
+        status: "Kusursuz Denge",
+        news: "İYİ GÜNLER! Dünya bugün de Güneş'ten tam 150 milyon kilometre uzaklıkta, kusursuz yörüngesinde dönüyor. Sular sıvı hâlde, bitkiler oksijen üretiyor ve canlılar huzurla yaşıyor.",
+        steps: [
+          { tag: "Kusursuz Ölçü", title: "150 Milyon km İdeal Mesafe", desc: "Dünya, ne yanacağı kadar yakın ne donacağı kadar uzak tam yaşam kuşağındadır." },
+          { tag: "1. Kazanım", title: "Su Sıvı Hâlde Kalır", desc: "Yağmur, nehir ve okyanus döngüsü kesintisiz biçimde canlılara hayat verir." },
+          { tag: "2. Kazanım", title: "Dört Mevsim ve Fotosentez", desc: "Güneş ışığı tam kararında gelir; ağaçlar nefesimiz olan oksijeni üretir." },
+          { tag: "Sonuç", title: "Canlılar İçin Güvenli Yuva", desc: "İnsanlar, hayvanlar ve bitkiler bu ilahi ölçü sayesinde güvenle yaşar." }
+        ]
+      },
+      cold: {
+        cls: "cold",
+        status: "KRİZ: BUZUL ÇAĞI!",
+        news: "SON DAKİKA! Dünya, Güneş'ten uzaklaştı. Denizler ve nehirler tamamen buz tuttu, yağmur döngüsü durdu. Gezegenimiz dev bir buz küresine dönüşüyor!",
+        steps: [
+          { tag: "Neden", title: "Güneş'ten %5+ Uzaklaşma", desc: "Dünya, ideal yaşam kuşağının dışındaki dondurucu bölgeye kaydı." },
+          { tag: "1. Etki", title: "Sular Tamamen Donar", desc: "Güneş enerjisi yetmez; göller, nehirler ve okyanus yüzeyleri kalın buzla kaplanır." },
+          { tag: "2. Etki", title: "Yağmur ve Tarım Durur", desc: "Buharlaşma bittiği için yağış kesilir, bitkiler büyüyemez." },
+          { tag: "Sonuç", title: "Buzdan Bir Gezegen", desc: "Besin zinciri kopar ve Dünya dondurucu sessiz bir gezegene döner." }
+        ]
+      }
+    };
+
+    const slider = document.getElementById("distanceSlider");
+    const statusDot = document.getElementById("statusDot");
+    const telemetryText = document.getElementById("telemetryText");
+    const tempBadge = document.getElementById("tempBadge");
+    const offsetBadge = document.getElementById("offsetBadge");
+    const chainContent = document.getElementById("chainContent");
+    const newsBanner = document.getElementById("newsBanner");
+    const newsText = document.getElementById("newsText");
+
+    let lastRenderedMode = "";
+
+    function updateUI(offset) {
+      const distKm = (150 * (1 + offset * 0.01)).toFixed(1).replace(".", ",");
+      // Sıcaklık eğrisi: 0 -> +15°C, -10 -> +115°C, +10 -> -75°C
+      const temp = Math.round(15 - offset * (offset < 0 ? 10 : 9));
+      const tempStr = (temp > 0 ? "+" : "") + temp + " °C";
+      const pctStr = (offset > 0 ? "+" : "") + offset.toFixed(1).replace(".", ",") + "%";
+
+      const mode = offset < -2.2 ? "hot" : offset > 2.2 ? "cold" : "ok";
+      const data = CONTENT[mode];
+
+      statusDot.className = "status-dot " + (mode === "ok" ? "" : mode);
+      telemetryText.textContent = `${distKm} Milyon km • ${tempStr} • ${data.status}`;
+      tempBadge.textContent = `Sıcaklık: ${tempStr}`;
+      offsetBadge.textContent = `Sapma: ${pctStr}`;
+
+      document.getElementById("btnHot").classList.toggle("active", mode === "hot");
+      document.getElementById("btnOk").classList.toggle("active", mode === "ok");
+      document.getElementById("btnCold").classList.toggle("active", mode === "cold");
+
+      if (mode !== lastRenderedMode) {
+        lastRenderedMode = mode;
+        chainContent.innerHTML = data.steps.map(s => `
+          <div class="chain-step ${data.cls}">
+            <span class="tag">${s.tag}</span>
+            <h4>${s.title}</h4>
+            <p>${s.desc}</p>
+          </div>
+        `).join("");
+
+        newsText.textContent = data.news;
+        newsBanner.classList.remove("ok-mode", "cold-mode");
+        if (mode === "ok") newsBanner.classList.add("ok-mode");
+        if (mode === "cold") newsBanner.classList.add("cold-mode");
+      }
+    }
+
+    // Global arayüz fonksiyonları
+    window.animateOffset = (val) => {
+      tourActive = false;
+      document.getElementById("tourBtn").textContent = "▶ Otomatik Tur";
+      targetOffset = val;
+      slider.value = val;
+    };
+
+    window.toggleTour = () => {
+      tourActive = !tourActive;
+      document.getElementById("tourBtn").textContent = tourActive ? "⏸ Turu Durdur" : "▶ Otomatik Tur";
+    };
+
+    window.setCameraView = (mode, btn) => {
+      camMode = mode;
+      document.querySelectorAll(".hud-top-right .pill-btn[data-cam]").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      isCameraTransitioning = true;
+    };
+
+    window.toggleNews = () => {
+      const btn = document.getElementById("newsToggleBtn");
+      const vis = newsBanner.classList.toggle("visible");
+      btn.classList.toggle("active", vis);
+    };
+
+    window.toggleSidePanel = () => {
+      const panel = document.getElementById("sidePanel");
+      const btn = document.getElementById("panelToggleBtn");
+      const hidden = panel.classList.toggle("hidden");
+      btn.classList.toggle("active", !hidden);
+    };
+    document.getElementById("panelToggleBtn").classList.add("active");
+
+    window.switchTab = (tab) => {
+      document.getElementById("tabChain").classList.toggle("active", tab === "chain");
+      document.getElementById("tabTefekkur").classList.toggle("active", tab === "tefekkur");
+      document.getElementById("chainContent").style.display = tab === "chain" ? "block" : "none";
+      document.getElementById("tefekkurContent").style.display = tab === "tefekkur" ? "block" : "none";
+    };
+
+    slider.addEventListener("input", (e) => {
+      tourActive = false;
+      document.getElementById("tourBtn").textContent = "▶ Otomatik Tur";
+      targetOffset = parseFloat(e.target.value);
+    });
+
+    controls.addEventListener("start", () => {
+      isCameraTransitioning = false;
+    });
+
+    // =========================================================================
+    // 9. ANİMASYON DÖNGÜSÜ (60 FPS CANLI 3D SİMÜLASYON)
+    // =========================================================================
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.getElapsedTime();
+
+      // Otomatik sinematik tur
+      if (tourActive) {
+        tourTime += dt * 0.55;
+        targetOffset = Math.sin(tourTime) * 7.2;
+        slider.value = targetOffset.toFixed(1);
+      }
+
+      // Yumuşak mesafe geçişi
+      currentOffset += (targetOffset - currentOffset) * Math.min(1, dt * 5.5);
+
+      // Dünya konumu: Güneş x=-7.5; ideal mesafe 15.2 -> Dünya x = 7.7
+      const dist = 15.2 + currentOffset * 0.7;
+      earthSystem.position.x = sunGroup.position.x + dist;
+      earthSystem.position.y = Math.sin(elapsed * 0.9) * 0.12;
+
+      // Gezegen & Güneş dönüşleri
+      sunMesh.rotation.y += dt * 0.14;
+      texSun.offset.x += dt * 0.03;
+      earthOkMesh.rotation.y += dt * 0.28;
+      earthHotMesh.rotation.y = earthOkMesh.rotation.y;
+      earthColdMesh.rotation.y = earthOkMesh.rotation.y;
+      cloudsMesh.rotation.y += dt * 0.36;
+      moonPivot.rotation.y += dt * 0.75;
+
+      // Sıcaklık/Soğukluk materyal karıştırma (0..1)
+      const hotFactor = THREE.MathUtils.clamp((-currentOffset - 1.2) / 5.5, 0, 1);
+      const coldFactor = THREE.MathUtils.clamp((currentOffset - 1.2) / 5.5, 0, 1);
+
+      earthHotMat.opacity = hotFactor;
+      earthColdMat.opacity = coldFactor;
+      cloudsMat.opacity = THREE.MathUtils.lerp(0.72, 0.18, Math.max(hotFactor, coldFactor * 0.6));
+
+      // Güneş korona nabzı ve parlaklığı
+      const coronaPulse = 16.5 + Math.sin(elapsed * 2.4) * 0.65 + hotFactor * 3.8;
+      coronaSprite.scale.set(coronaPulse, coronaPulse, 1);
+      sunLight.intensity = 5.2 + hotFactor * 3.4 - coldFactor * 1.4;
+
+      // Atmosfer rengi
+      if (hotFactor > 0.1) {
+        atmoSprite.material.color.setRGB(1.0, 0.38, 0.18);
+        atmoSprite.scale.set(5.4 + hotFactor * 0.9, 5.4 + hotFactor * 0.9, 1);
+      } else if (coldFactor > 0.1) {
+        atmoSprite.material.color.setRGB(0.68, 0.92, 1.0);
+        atmoSprite.scale.set(5.2, 5.2, 1);
+      } else {
+        atmoSprite.material.color.setRGB(0.35, 0.78, 1.0);
+        atmoSprite.scale.set(5.4, 5.4, 1);
+      }
+
+      // Parçacık efektleri (sıcakta güneş rüzgârı, soğukta buz kristali)
+      const posArr = fxGeo.attributes.position.array;
+      for (let i = 0; i < fxCount; i++) {
+        posArr[i * 3] += dt * (2.2 + hotFactor * 5.0);
+        if (posArr[i * 3] > earthSystem.position.x + 5) {
+          posArr[i * 3] = sunGroup.position.x + 3.5;
+          posArr[i * 3 + 1] = (Math.random() - 0.5) * 6.5;
+          posArr[i * 3 + 2] = (Math.random() - 0.5) * 6.5;
+        }
+      }
+      fxGeo.attributes.position.needsUpdate = true;
+      if (hotFactor > 0.15) {
+        fxMat.color.setHex(0xfb923c);
+        fxMat.opacity = 0.25 + hotFactor * 0.65;
+      } else if (coldFactor > 0.15) {
+        fxMat.color.setHex(0xbae6fd);
+        fxMat.opacity = 0.25 + coldFactor * 0.55;
+      } else {
+        fxMat.color.setHex(0xfde68a);
+        fxMat.opacity = 0.22;
+      }
+
+      // Kamera açıları
+      if (camMode === "overview") {
+        camTargetPos.set(9.5, 9.0, 21.5);
+        camTargetLook.set(2.5, 0, 0);
+      } else if (camMode === "earth") {
+        camTargetPos.set(earthSystem.position.x + 2.8, 1.6, 5.8);
+        camTargetLook.set(earthSystem.position.x, 0, 0);
+      } else if (camMode === "top") {
+        camTargetPos.set(1.5, 29.0, 6.5);
+        camTargetLook.set(1.5, 0, 0);
+      }
+
+      if (isCameraTransitioning || camMode === "earth") {
+        camera.position.lerp(camTargetPos, dt * 3.2);
+        controls.target.lerp(camTargetLook, dt * 3.8);
+        if (camMode !== "earth" && camera.position.distanceTo(camTargetPos) < 0.08) {
+          isCameraTransitioning = false;
+        }
+      }
+
+      controls.update();
+      updateUI(currentOffset);
+      renderer.render(scene, camera);
+    }
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    updateUI(0);
+    animate();
+  </script>
+</body>
+</html>
